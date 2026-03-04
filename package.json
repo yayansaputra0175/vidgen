@@ -1,0 +1,13 @@
+{
+  "name": "affiliate-video-pro",
+  "version": "1.0.0",
+  "description": "AI-Powered Affiliate Video Content Generator",
+  "main": "index.html",
+  "scripts": {
+    "dev": "npx http-server -p 8080 -o",
+    "start": "npx http-server -p 8080 -o"
+  },
+  "keywords": ["affiliate", "video", "ai", "content-generator"],
+  "author": "",
+  "license": "MIT"
+}

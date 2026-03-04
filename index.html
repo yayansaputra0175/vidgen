@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Affiliate Video Pro AI - Generator Konten Otomatis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&display=swap');
+        
+        * { scroll-behavior: smooth; }
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            min-height: 100vh;
+        }
+        
+        h1, h2, h3 { font-family: 'Poppins', sans-serif; font-weight: 700; }
+        
+        .step-active { 
+            color: #2563eb; 
+            border-bottom: 3px solid #2563eb;
+            font-weight: 600;
+        }
+        
+        .glass { 
+            background: rgba(255, 255, 255, 0.85); 
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.05);
+        }
+        
+        .loader { 
+            border-top-color: #2563eb; 
+            animation: spinner 1.2s linear infinite; 
+        }
+        
+        @keyframes spinner { 
+            0% { transform: rotate(0deg); } 
+            100% { transform: rotate(360deg); } 
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(37, 99, 235, 0.1);
+        }
+        
+        .btn-shimmer {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-shimmer::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+        
+        .toast {
+            animation: slideIn 0.3s ease-out, slideOut 0.3s ease-in 2.7s;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        @keyframes slideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+        
+        .drag-active {
+            background-color: #dbeafe;
+            border-color: #2563eb;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes blob {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -50px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.9); }
+        }
+        
+        .animate-blob {
+            animation: blob 7s infinite;
+        }
+        
+        .animation-delay-2000 {
+            animation-delay: 2s;
+        }
+        
+        .animation-delay-4000 {
+            animation-delay: 4s;
+        }
+    </style>
+</head>
+<body>
+
+<div id="app" class="min-h-screen flex flex-col">
+    <!-- Animated Background -->
+    <div class="fixed inset-0 -z-10 overflow-hidden">
+        <div class="absolute top-0 left-1/4 w-96 h-96 bg-blue-100 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob"></div>
+        <div class="absolute top-0 right-1/4 w-96 h-96 bg-purple-100 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000"></div>
+        <div class="absolute -bottom-8 left-1/2 w-96 h-96 bg-pink-100 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-4000"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="glass sticky top-0 z-50 border-b border-slate-200 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="bg-gradient-to-br from-blue-600 to-blue-700 p-2.5 rounded-xl text-white shadow-lg">
+                    <i data-lucide="video" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold gradient-text">AffiliateVideoPro</h1>
+                    <p class="text-xs text-slate-400">AI-Powered Content Generator</p>
+                </div>
+            </div>
+            
+            <div class="hidden md:flex gap-8 text-sm font-medium">
+                <button onclick="app.setTab('script')" id="tab-script" class="step-active pb-2 px-1 transition">
+                    <span class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-blue-600 text-white text-xs flex items-center justify-center font-bold">1</span>
+                        Skrip
+                    </span>
+                </button>
+                <button onclick="app.setTab('photo')" id="tab-photo" class="pb-2 px-1 text-slate-500 hover:text-slate-700 transition">
+                    <span class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full border-2 border-slate-300 text-xs flex items-center justify-center font-bold">2</span>
+                        Foto
+                    </span>
+                </button>
+                <button onclick="app.setTab('video')" id="tab-video" class="pb-2 px-1 text-slate-500 hover:text-slate-700 transition">
+                    <span class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full border-2 border-slate-300 text-xs flex items-center justify-center font-bold">3</span>
+                        Video
+                    </span>
+                </button>
+            </div>
+
+            <button onclick="app.openSettings()" class="bg-gradient-to-br from-slate-100 to-slate-50 p-2.5 rounded-xl hover:from-slate-200 hover:to-slate-100 transition shadow-sm group">
+                <i data-lucide="settings" class="w-5 h-5 text-slate-700 group-hover:text-slate-900 transition"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 space-y-2"></div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="hidden fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4 space-y-6 shadow-2xl fade-in">
+            <div class="flex justify-between items-center">
+                <h3 class="text-2xl font-bold text-slate-800">⚙️ Pengaturan</h3>
+                <button onclick="app.closeSettings()" class="text-slate-400 hover:text-slate-600 transition">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-2">Google Gemini API Key</label>
+                    <input type="password" id="api-key-input" placeholder="sk-..."
+                           class="w-full p-3 border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition">
+                    <p class="text-xs text-slate-500 mt-2">Dapatkan di <a href="https://aistudio.google.com" target="_blank" class="text-blue-600 hover:underline">Google AI Studio</a></p>
+                </div>
+                
+                <div class="pt-4 space-y-3">
+                    <button onclick="app.saveApiKey()" class="w-full bg-gradient-to-r from-blue-600 to-blue-700 text-white py-3 rounded-xl font-bold hover:shadow-lg transition transform hover:scale-105 flex items-center justify-center gap-2">
+                        <i data-lucide="save" class="w-4 h-4"></i> Simpan API Key
+                    </button>
+                    <button onclick="app.closeSettings()" class="w-full bg-slate-100 text-slate-700 py-3 rounded-xl font-bold hover:bg-slate-200 transition">
+                        Tutup
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <main class="flex-1 max-w-7xl mx-auto w-full p-6 space-y-6">
+        
+        <!-- STEP 1: SCRIPT WRITER -->
+        <section id="section-script" class="fade-in space-y-6">
+            <div class="glass rounded-2xl p-8 border border-slate-200 shadow-sm card-hover">
+                <div class="mb-8">
+                    <h2 class="text-4xl font-bold text-slate-900 mb-2">✨ Buat Narasi Video</h2>
+                    <p class="text-slate-600">Masukkan link produk dan AI akan membuat skrip promosi yang menarik</p>
+                </div>
+                
+                <div class="space-y-4">
+                    <!-- source selection -->
+                    <div class="flex flex-col md:flex-row gap-4">
+                        <label class="flex items-center gap-2">
+                            <input type="radio" name="source-type" value="link" checked class="source-radio">
+                            <span class="text-sm">Link</span>
+                        </label>
+                        <label class="flex items-center gap-2">
+                            <input type="radio" name="source-type" value="text" class="source-radio">
+                            <span class="text-sm">Teks</span>
+                        </label>
+                        <label class="flex items-center gap-2">
+                            <input type="radio" name="source-type" value="photo" class="source-radio">
+                            <span class="text-sm">Foto</span>
+                        </label>
+                        <label class="flex items-center gap-2">
+                            <input type="radio" name="source-type" value="video" class="source-radio">
+                            <span class="text-sm">Video</span>
+                        </label>
+                    </div>
+                    
+                    <div id="source-link-input" class="relative group">
+                        <i data-lucide="link" class="absolute left-4 top-4 w-5 h-5 text-slate-400"></i>
+                        <input type="text" id="product-link" placeholder="Contoh: https://shopee.co.id/product..." 
+                               class="w-full pl-12 pr-4 py-4 border-2 border-slate-200 rounded-xl focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition text-slate-700">
+                    </div>
+                    <div id="source-text-input" class="hidden">
+                        <textarea id="narration-text" rows="4" placeholder="Ketik teks narasi di sini..." class="w-full p-4 border-2 border-slate-200 rounded-xl focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition text-slate-700"></textarea>
+                    </div>
+                    <div id="source-file-input" class="hidden">
+                        <input type="file" id="narration-file" accept="image/*,video/*" class="w-full"/>
+                        <p class="text-xs text-slate-500 mt-2">Jika pilih foto/video, AI akan mencoba read metadata (mock)</p>
+                    </div>
+
+                    <button onclick="app.generateScript()" class="btn-shimmer w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-bold py-4 px-6 rounded-xl flex items-center justify-center gap-3 transition shadow-lg hover:shadow-xl transform hover:scale-105">
+                        <i data-lucide="sparkles" class="w-6 h-6"></i>
+                        <span>Buat Skrip Penjualan</span>
+                    </button>
+                </div>
+
+                <div id="script-result" class="mt-10 hidden space-y-4 p-6 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl border border-blue-200 fade-in">
+                    <div class="flex items-center gap-2 mb-4">
+                        <i data-lucide="check-circle" class="w-6 h-6 text-green-600"></i>
+                        <label class="text-sm font-bold text-slate-700">Hasil Skrip AI (Bisa diedit)</label>
+                    </div>
+                    <textarea id="final-script" rows="8" class="w-full p-4 border-2 border-blue-300 rounded-xl bg-white text-slate-700 leading-relaxed focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition font-medium"></textarea>
+                    
+                    <div class="flex justify-between items-center pt-4">
+                        <div class="text-xs text-slate-500">
+                            <span id="script-info" class="font-medium"></span>
+                        </div>
+                        <button onclick="app.setTab('photo')" class="flex items-center gap-2 text-blue-600 font-bold hover:text-blue-700 hover:gap-3 transition-all px-4 py-2 hover:bg-white rounded-lg">
+                            Lanjut <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- STEP 2: PHOTO GENERATOR -->
+        <section id="section-photo" class="hidden fade-in space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Upload Area -->
+                <div class="glass rounded-2xl p-8 border border-slate-200 shadow-sm card-hover space-y-6">
+                    <h3 class="text-2xl font-bold text-slate-800 flex items-center gap-2">
+                        <i data-lucide="camera" class="w-7 h-7 text-blue-600"></i> Upload Aset
+                    </h3>
+                    
+                    <div class="space-y-4">
+                        <!-- Face Upload -->
+                        <div class="border-2 border-dashed border-slate-300 rounded-xl p-8 text-center hover:border-blue-400 hover:bg-blue-50 cursor-pointer transition drag-zone" data-type="face">
+                            <i data-lucide="user" class="w-12 h-12 text-slate-400 mx-auto mb-3"></i>
+                            <p class="font-semibold text-slate-700 mb-1">Foto Profil/Wajah</p>
+                            <p class="text-xs text-slate-500">PNG, JPG atau GIF</p>
+                            <input type="file" class="hidden face-input" accept="image/*">
+                            <div class="mt-3 text-xs text-blue-600 font-medium" id="face-preview-text"></div>
+                        </div>
+
+                        <!-- Product Upload -->
+                        <div class="border-2 border-dashed border-slate-300 rounded-xl p-8 text-center hover:border-blue-400 hover:bg-blue-50 cursor-pointer transition drag-zone" data-type="product">
+                            <i data-lucide="package" class="w-12 h-12 text-slate-400 mx-auto mb-3"></i>
+                            <p class="font-semibold text-slate-700 mb-1">Foto Produk</p>
+                            <p class="text-xs text-slate-500">PNG, JPG atau GIF</p>
+                            <input type="file" class="hidden product-input" accept="image/*">
+                            <div class="mt-3 text-xs text-blue-600 font-medium" id="product-preview-text"></div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 space-y-4">
+                        <div>
+                            <label class="text-sm font-bold text-slate-700 block mb-3">Pilih Pose 🎬:</label>
+                            <div class="grid grid-cols-3 gap-2" id="pose-buttons">
+                                <button class="pose-btn p-3 border-2 border-blue-500 bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg text-sm font-bold text-blue-700 hover:shadow-md transition" data-pose="0">😊 Memegang</button>
+                                <button class="pose-btn p-3 border-2 border-slate-200 rounded-lg text-sm font-medium text-slate-600 hover:border-blue-400 hover:bg-blue-50 transition" data-pose="1">💪 Memakai</button>
+                                <button class="pose-btn p-3 border-2 border-slate-200 rounded-lg text-sm font-medium text-slate-600 hover:border-blue-400 hover:bg-blue-50 transition" data-pose="2">👉 Menunjuk</button>
+                            </div>
+                        </div>
+                        
+                        <button onclick="app.generatePhoto()" class="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white py-4 rounded-xl font-bold shadow-lg hover:shadow-xl transition flex items-center justify-center gap-2 transform hover:scale-105">
+                            <i data-lucide="wand-2" class="w-5 h-5"></i> Generate Foto Gabungan
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Preview Area -->
+                <div class="glass rounded-2xl overflow-hidden flex flex-col items-center justify-center min-h-[500px] relative p-6 border border-slate-200 shadow-sm bg-gradient-to-br from-slate-900 to-slate-800">
+                    <div id="photo-loading" class="hidden text-center space-y-4 text-white">
+                        <div class="flex justify-center">
+                            <div class="loader ease-linear rounded-full border-4 border-t-4 border-slate-700 h-16 w-16"></div>
+                        </div>
+                        <p class="text-lg font-semibold">AI sedang menggabungkan foto...</p>
+                        <p class="text-sm text-slate-400">Identity Preservation & Inpainting Active</p>
+                    </div>
+
+                    <div id="photo-preview-placeholder" class="text-center space-y-4 text-slate-500">
+                        <i data-lucide="image" class="w-32 h-32 mx-auto opacity-20"></i>
+                        <p class="text-lg font-medium">Preview foto akan muncul di sini</p>
+                    </div>
+
+                    <div id="photo-result" class="hidden w-full h-full flex flex-col items-center justify-center space-y-4">
+                        <img id="generated-image" src="" alt="Generated" class="w-full h-full object-contain rounded-lg shadow-2xl">
+                        <button onclick="app.setTab('video')" class="absolute bottom-6 right-6 bg-white text-blue-600 px-6 py-3 rounded-xl font-bold shadow-lg hover:shadow-xl transition transform hover:scale-105 flex items-center gap-2">
+                            <i data-lucide="arrow-right" class="w-5 h-5"></i> Gunakan Foto Ini
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- STEP 3: VIDEO GENERATOR -->
+        <section id="section-video" class="hidden fade-in space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Settings Panel -->
+                <div class="glass rounded-2xl p-8 border border-slate-200 shadow-sm card-hover space-y-6">
+                    <h3 class="text-2xl font-bold text-slate-800">🎥 Pengaturan Video</h3>
+                    
+                    <div class="space-y-6">
+                        <div>
+                            <label class="text-xs font-bold text-slate-600 block mb-3 uppercase tracking-wide">Gaya Suara</label>
+                            <select id="voice-select" class="w-full p-3 border-2 border-slate-200 rounded-xl text-sm font-medium outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition">
+                                <option value="0">👩 Wanita Ceria (Clara)</option>
+                                <option value="1">👨 Pria Bersemangat (Budi)</option>
+                                <option value="2">💼 Profesional (Sarah)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="text-xs font-bold text-slate-600 block mb-3 uppercase tracking-wide">Latar Belakang</label>
+                            <div class="grid grid-cols-2 gap-2" id="background-buttons">
+                                <div class="bg-btn p-3 bg-gradient-to-br from-slate-100 to-slate-200 rounded-lg border-2 border-blue-500 flex items-center justify-center text-xs font-bold text-slate-700 cursor-pointer transition hover:shadow-md" data-bg="0">📷 Original</div>
+                                <div class="bg-btn p-3 bg-gradient-to-br from-orange-100 to-amber-200 rounded-lg border-2 border-slate-200 flex items-center justify-center text-xs font-bold text-slate-700 cursor-pointer transition hover:border-blue-400" data-bg="1">🍳 Dapur</div>
+                                <div class="bg-btn p-3 bg-gradient-to-br from-purple-100 to-pink-100 rounded-lg border-2 border-slate-200 flex items-center justify-center text-xs font-bold text-slate-700 cursor-pointer transition hover:border-blue-400" data-bg="2">🛏️ Kamar</div>
+                                <div class="bg-btn p-3 bg-gradient-to-br from-blue-100 to-cyan-100 rounded-lg border-2 border-slate-200 flex items-center justify-center text-xs font-bold text-slate-700 cursor-pointer transition hover:border-blue-400" data-bg="3">🏢 Kantor</div>
+                            </div>
+                        </div>
+
+                        <button onclick="app.generateVideo()" class="w-full bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white py-4 rounded-xl font-bold shadow-lg hover:shadow-xl transition transform hover:scale-105 flex items-center justify-center gap-2">
+                            <i data-lucide="play-circle" class="w-6 h-6"></i> Buat Video
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Video Output -->
+                <div class="lg:col-span-2 space-y-4">
+                    <div class="glass rounded-2xl overflow-hidden relative border border-slate-200 shadow-sm bg-gradient-to-br from-slate-900 to-slate-800 p-6" style="aspect-ratio: 16/9">
+                        
+                        <div id="video-loading" class="hidden absolute inset-0 flex items-center justify-center text-white z-10 bg-black/50 backdrop-blur-sm space-y-4">
+                            <div class="text-center">
+                                <div class="loader ease-linear rounded-full border-4 border-t-4 border-indigo-600 h-16 w-16 mx-auto mb-4"></div>
+                                <p class="text-xl font-bold">Membuat Lip-Sync...</p>
+                                <p class="text-sm text-indigo-300">Mencocokkan suara dengan gerakan bibir</p>
+                            </div>
+                        </div>
+                        
+                        <div id="video-placeholder" class="absolute inset-0 flex flex-col items-center justify-center text-slate-400 space-y-4">
+                            <i data-lucide="video-off" class="w-24 h-24 opacity-30"></i>
+                            <p class="text-lg font-medium">Video belum dibuat</p>
+                        </div>
+
+                        <div id="video-player-container" class="hidden absolute inset-0 flex items-center justify-center bg-black">
+                            <div class="text-center space-y-6">
+                                <div class="w-64 h-64 bg-gradient-to-br from-slate-800 to-slate-700 rounded-full mx-auto border-4 border-indigo-500 overflow-hidden relative shadow-2xl">
+                                    <img id="avatar-video-img" src="" class="w-full h-full object-cover">
+                                    <div id="talking-effect" class="absolute inset-0 flex items-end justify-center pb-8 gap-2 opacity-0">
+                                        <div class="w-2 h-6 bg-indigo-400 rounded-full animate-pulse" style="animation-duration: 0.4s;"></div>
+                                        <div class="w-2 h-8 bg-indigo-500 rounded-full animate-pulse" style="animation-duration: 0.3s;"></div>
+                                        <div class="w-2 h-6 bg-indigo-400 rounded-full animate-pulse" style="animation-duration: 0.4s;"></div>
+                                    </div>
+                                </div>
+                                <div class="text-white space-y-3">
+                                    <p class="text-lg font-bold text-indigo-300 animate-pulse">▶️ Video Selesai</p>
+                                    <button onclick="app.downloadVideo()" class="bg-white text-slate-900 px-6 py-3 rounded-full font-bold flex items-center gap-2 mx-auto hover:bg-slate-100 transition shadow-lg hover:shadow-xl transform hover:scale-105">
+                                        <i data-lucide="download" class="w-5 h-5"></i> Download
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-16 py-6 px-6">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center text-xs text-slate-500 gap-4">
+            <div class="flex gap-6 flex-wrap justify-center md:justify-start">
+                <span class="font-semibold">🤖 AI: Gemini 2.5</span>
+                <span class="font-semibold">🖼️ Image: Imagen 4.0</span>
+                <span class="font-semibold">🎬 Video: LivePortrait</span>
+            </div>
+            <div class="text-center md:text-right">
+                &copy; 2026 AffiliateVideoPro AI • Made with <span class="text-red-500">❤️</span>
+            </div>
+        </div>
+    </footer>
+</div>
+
+<script type="module">
+    let apiKey = localStorage.getItem('gemini-api-key') || "";
+
+    window.app = {
+        currentTab: 'script',
+        generatedImage: null,
+        script: '',
+        faceImage: null,
+        productImage: null,
+        selectedPose: '0',
+        selectedVoice: '0',
+        selectedBackground: '0',
+
+        init() {
+            lucide.createIcons();
+            this.setupEventListeners();
+            this.loadSavedData();
+            this.showToast('👋 Selamat datang di AffiliateVideoPro!', 'success');
+            this.setupSourceToggle();
+        },
+
+        setupSourceToggle() {
+            document.querySelectorAll('.source-radio').forEach(r => {
+                r.addEventListener('change', () => {
+                    const val = document.querySelector('input[name="source-type"]:checked').value;
+                    document.getElementById('source-link-input').classList.toggle('hidden', val !== 'link');
+                    document.getElementById('source-text-input').classList.toggle('hidden', val !== 'text');
+                    document.getElementById('source-file-input').classList.toggle('hidden', !(val === 'photo' || val === 'video'));
+                });
+            });
+        },
+
+        setupEventListeners() {
+            // Drag and drop for file uploads
+            document.querySelectorAll('.drag-zone').forEach(zone => {
+                zone.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    zone.classList.add('drag-active');
+                });
+                zone.addEventListener('dragleave', () => zone.classList.remove('drag-active'));
+                zone.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    zone.classList.remove('drag-active');
+                    const files = e.dataTransfer.files;
+                    if (files[0]) {
+                        const type = zone.dataset.type;
+                        const input = zone.querySelector(`input[class*='${type}-input']`);
+                        const dataTransfer = new DataTransfer();
+                        dataTransfer.items.add(files[0]);
+                        input.files = dataTransfer.files;
+                        this.handleFileChange(input, type);
+                    }
+                });
+                zone.addEventListener('click', () => zone.querySelector('input').click());
+            });
+
+            // File input changes
+            document.querySelectorAll('input[type="file"]').forEach(input => {
+                input.addEventListener('change', (e) => {
+                    const type = e.target.classList[0].replace('-input', '');
+                    this.handleFileChange(e.target, type);
+                });
+            });
+
+            // Pose button selection
+            document.querySelectorAll('.pose-btn').forEach((btn) => {
+                btn.addEventListener('click', (e) => {
+                    document.querySelectorAll('.pose-btn').forEach(b => {
+                        b.classList.remove('border-blue-500', 'bg-gradient-to-br', 'from-blue-50', 'to-blue-100', 'text-blue-700');
+                        b.classList.add('border-slate-200', 'text-slate-600');
+                    });
+                    btn.classList.add('border-blue-500', 'bg-gradient-to-br', 'from-blue-50', 'to-blue-100', 'text-blue-700');
+                    btn.classList.remove('border-slate-200', 'text-slate-600');
+                    this.selectedPose = btn.getAttribute('data-pose');
+                });
+            });
+
+            // Background button selection
+            document.querySelectorAll('.bg-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.bg-btn').forEach(b => {
+                        b.classList.remove('border-blue-500', 'border-2');
+                        b.classList.add('border-slate-200', 'border');
+                    });
+                    btn.classList.add('border-blue-500', 'border-2');
+                    btn.classList.remove('border-slate-200', 'border');
+                    this.selectedBackground = btn.getAttribute('data-bg');
+                });
+            });
+
+            // Voice select
+            document.getElementById('voice-select').addEventListener('change', (e) => {
+                this.selectedVoice = e.target.value;
+            });
+
+            // Close modal when clicking outside
+            document.getElementById('settings-modal').addEventListener('click', (e) => {
+                if (e.target.id === 'settings-modal') this.closeSettings();
+            });
+        },
+
+        handleFileChange(input, type) {
+            const file = input.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (evt) => {
+                    if (type === 'face') {
+                        this.faceImage = evt.target.result;
+                        document.getElementById('face-preview-text').textContent = '✅ Foto wajah sudah diupload';
+                    } else {
+                        this.productImage = evt.target.result;
+                        document.getElementById('product-preview-text').textContent = '✅ Foto produk sudah diupload';
+                    }
+                    this.showToast(`📸 ${type === 'face' ? 'Foto wajah' : 'Foto produk'} berhasil diupload`, 'success');
+                };
+                reader.readAsDataURL(file);
+            }
+        },
+
+        loadSavedData() {
+            const saved = localStorage.getItem('app-data');
+            if (saved) {
+                const data = JSON.parse(saved);
+                this.script = data.script || '';
+                this.generatedImage = data.generatedImage || null;
+            }
+        },
+
+        saveData() {
+            localStorage.setItem('app-data', JSON.stringify({
+                script: this.script,
+                generatedImage: this.generatedImage
+            }));
+        },
+
+        setTab(tab) {
+            this.currentTab = tab;
+            document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+            document.getElementById(`section-${tab}`).classList.remove('hidden');
+            
+            document.querySelectorAll('nav button[id^="tab-"]').forEach(b => b.classList.remove('step-active'));
+            document.getElementById(`tab-${tab}`).classList.add('step-active');
+            
+            lucide.createIcons();
+        },
+
+        async generateScript() {
+            const sourceType = document.querySelector('input[name="source-type"]:checked').value;
+            let link = '';
+            let textInput = '';
+            if (sourceType === 'link') {
+                link = document.getElementById('product-link').value.trim();
+                if (!link) {
+                    this.showToast('⚠️ Masukkan link produk terlebih dahulu!', 'error');
+                    return;
+                }
+            } else if (sourceType === 'text') {
+                textInput = document.getElementById('narration-text').value.trim();
+                if (!textInput) {
+                    this.showToast('⚠️ Masukkan teks narasi!', 'error');
+                    return;
+                }
+            } else if (sourceType === 'photo' || sourceType === 'video') {
+                const file = document.getElementById('narration-file').files[0];
+                if (!file) {
+                    this.showToast('⚠️ Pilih file foto/video!', 'error');
+                    return;
+                }
+                // in real app, we might analyze the file; here we mock
+                textInput = `Deskripsi dari file ${file.name}`;
+            }
+
+            const btn = document.querySelector('#section-script button');
+            btn.disabled = true;
+            btn.innerHTML = `<div class="loader h-5 w-5 rounded-full border-2 border-t-2 border-white mr-2"></div> Menganalisis...`;
+
+            const mockScripts = {
+                'shopee': "Halo teman-teman! Aku mau share produk yang tuh benar-benar game changer banget. Lihat ini, produk terbaru yang lagi trending di Shopee. Kualitasnya super bagus, harganya juga terjangkau. Kalau kalian mau coba, link ada di bio. Jangan sampai kehabisan stock ya! Get yours now!",
+                'tiktok': "Yo guys, check this out! Produk keren ini sedang viral di TikTok. Desainnya modern, kualitasnya juara, harganya worth it banget. Sudah ribuan orang yang puas dan kasih rating 5 bintang. Buruan order sekarang, promo terbatas! Link di bio, jangan lupa follow juga!",
+                'default': "Heyy guys! Aku mau share sesuatu yang special. Ini adalah produk favorit aku yang terbukti kualitasnya. Kalian pasti akan suka! Features-nya lengkap, user-friendly, dan super recommended. Jangan lewatkan kesempatan ini untuk upgrade hidup kalian. Order sekarang dan dapatkan hasil terbaik!"
+            };
+
+            try {
+                let text = mockScripts['default'];
+                if (sourceType === 'link') {
+                    if (link.includes('shopee')) text = mockScripts['shopee'];
+                    else if (link.includes('tiktok')) text = mockScripts['tiktok'];
+                } else if (sourceType === 'text' || sourceType === 'photo' || sourceType === 'video') {
+                    // when using text or file, craft a friendly promo
+                    if (sourceType === 'text') {
+                        text = `Teks yang diberikan:
+"${textInput}"
+
+Skrip promosi:
+"${textInput}"
+`;
+                    } else {
+                        // for files, try to derive a product name from filename
+                        const name = textInput.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' ');
+                        text = `Kamu mengupload foto/video bernama \"${name}\".\n` +
+                               `Berikut skrip promosi pendek berdasarkan konten tersebut:\n` +
+                               `Halo semua! Ini produk ${name} yang keren banget, wajib dicoba buat kamu yang cari kualitas dan gaya. Jangan sampai ketinggalan, cek link di bio ya!`;
+                    }
+                }
+
+                if (apiKey) {
+                    try {
+                        const promptSource = sourceType === 'link' ? link : textInput;
+                        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                contents: [{ parts: [{ text: `Buat skrip video promosi affiliate marketing dalam bahasa Indonesia berdasarkan sumber berikut: ${promptSource}. Format: paragraf mengalir, 30-45 detik, santai tapi meyakinkan dengan hook dan CTA yang kuat.` }] }]
+                            })
+                        });
+                        const data = await response.json();
+                        if (data.candidates?.[0]?.content?.parts?.[0]?.text) {
+                            text = data.candidates[0].content.parts[0].text;
+                        }
+                    } catch (e) {
+                        console.log('API gagal, menggunakan mock data');
+                        // if API fails and source is not a link use a fallback transform
+                        if (sourceType !== 'link' && textInput) {
+                            text = `Skrip berdasarkan: ${textInput}`;
+                        }
+                    }
+                }
+
+                await new Promise(r => setTimeout(r, 1500));
+                document.getElementById('final-script').value = text;
+                document.getElementById('script-info').textContent = `${text.split(' ').length} kata • ${text.length} karakter`;
+                document.getElementById('script-result').classList.remove('hidden');
+                this.script = text;
+                this.saveData();
+                this.showToast('✨ Skrip berhasil dibuat!', 'success');
+
+            } catch (error) {
+                this.showToast('❌ Terjadi kesalahan. Coba lagi.', 'error');
+            } finally {
+                btn.innerHTML = `<i data-lucide="sparkles" class="w-6 h-6"></i> <span>Buat Skrip Penjualan</span>`;
+                btn.disabled = false;
+                lucide.createIcons();
+            }
+        },
+
+        async generatePhoto() {
+            const loading = document.getElementById('photo-loading');
+            const placeholder = document.getElementById('photo-preview-placeholder');
+            const result = document.getElementById('photo-result');
+            
+            loading.classList.remove('hidden');
+            placeholder.classList.add('hidden');
+            result.classList.add('hidden');
+
+            try {
+                let imgUrl = this.faceImage || this.productImage || "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=500&auto=format&fit=crop";
+                
+                await new Promise(r => setTimeout(r, 2000));
+
+                document.getElementById('generated-image').src = imgUrl;
+                document.getElementById('avatar-video-img').src = imgUrl;
+                this.generatedImage = imgUrl;
+                this.saveData();
+                
+                loading.classList.add('hidden');
+                result.classList.remove('hidden');
+                this.showToast('🎨 Foto berhasil digabungkan!', 'success');
+
+            } catch (e) {
+                this.showToast('❌ Error generating photo', 'error');
+                loading.classList.add('hidden');
+                placeholder.classList.remove('hidden');
+            }
+        },
+
+        async generateVideo() {
+            if (!this.generatedImage) {
+                this.generatedImage = "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=500&auto=format&fit=crop";
+            }
+
+            const loading = document.getElementById('video-loading');
+            const placeholder = document.getElementById('video-placeholder');
+            const player = document.getElementById('video-player-container');
+            const effect = document.getElementById('talking-effect');
+            const avatarImg = document.getElementById('avatar-video-img');
+
+            loading.classList.remove('hidden');
+            placeholder.classList.add('hidden');
+            player.classList.add('hidden');
+
+            avatarImg.src = this.generatedImage;
+
+            await new Promise(r => setTimeout(r, 3500));
+
+            loading.classList.add('hidden');
+            player.classList.remove('hidden');
+            effect.classList.remove('opacity-0');
+            
+            let isTalking = true;
+            const interval = setInterval(() => {
+                if(!isTalking) return clearInterval(interval);
+                effect.classList.toggle('scale-y-125');
+            }, 150);
+
+            setTimeout(() => isTalking = false, 5000);
+            this.showToast('🎥 Video berhasil dibuat!', 'success');
+        },
+
+        downloadVideo() {
+            const voices = ['Clara', 'Budi', 'Sarah'];
+            const backgrounds = ['Original', 'Dapur', 'Kamar', 'Kantor'];
+            
+            const canvas = document.createElement('canvas');
+            canvas.width = 1080;
+            canvas.height = 1920;
+            const ctx = canvas.getContext('2d');
+            
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.strokeStyle = '#6366f1';
+            ctx.lineWidth = 8;
+            ctx.beginPath();
+            ctx.arc(540, 960, 240, 0, Math.PI * 2);
+            ctx.stroke();
+            
+            ctx.fillStyle = '#a78bfa';
+            ctx.font = 'bold 48px Poppins';
+            ctx.textAlign = 'center';
+            ctx.fillText('AffiliateVideoPro', 540, 1350);
+            
+            ctx.font = '24px Inter';
+            ctx.fillStyle = '#cbd5e1';
+            ctx.fillText(`Voice: ${voices[this.selectedVoice]}`, 540, 1420);
+            ctx.fillText(`Background: ${backgrounds[this.selectedBackground]}`, 540, 1480);
+            
+            canvas.toBlob(blob => {
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `affiliate-video-${Date.now()}.png`;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+                this.showToast('📥 Video frame telah diunduh!', 'success');
+            });
+        },
+
+        openSettings() {
+            document.getElementById('settings-modal').classList.remove('hidden');
+            const apiKeyInput = document.getElementById('api-key-input');
+            if (localStorage.getItem('gemini-api-key')) {
+                apiKeyInput.value = localStorage.getItem('gemini-api-key');
+            }
+        },
+
+        closeSettings() {
+            document.getElementById('settings-modal').classList.add('hidden');
+        },
+
+        saveApiKey() {
+            const apiKeyInput = document.getElementById('api-key-input');
+            if (apiKeyInput.value) {
+                localStorage.setItem('gemini-api-key', apiKeyInput.value);
+                apiKey = apiKeyInput.value;
+                this.showToast('✅ API Key berhasil disimpan!', 'success');
+                this.closeSettings();
+            } else {
+                this.showToast('⚠️ Masukkan API key terlebih dahulu', 'error');
+            }
+        },
+
+        showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast px-6 py-4 rounded-xl text-white font-medium shadow-lg ${
+                type === 'success' ? 'bg-green-500' : 
+                type === 'error' ? 'bg-red-500' : 'bg-blue-500'
+            }`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+    };
+
+    window.onload = () => app.init();
+</script>
+
+</body>
+</html>
